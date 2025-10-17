@@ -1,0 +1,96 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="header-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+        <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/>
+      </svg>
+    </div>
+    <h2>Cadastro de Usuário</h2>
+    <p class="subtitle">Preencha os dados para criar sua conta</p>
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="name">Nome Completo *</label>
+        <input 
+          type="text" 
+          id="name" 
+          formControlName="name"
+          placeholder="Digite seu nome completo"
+          class="form-control"
+          [class.is-invalid]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched"
+        />
+        <div class="invalid-feedback" *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched">
+          O nome completo é obrigatório
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-mail *</label>
+        <input 
+          type="email" 
+          id="email" 
+          formControlName="email"
+          placeholder="seu@email.com"
+          class="form-control"
+          [class.is-invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
+        />
+        <div class="invalid-feedback" *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+          <span *ngIf="registerForm.get('email')?.errors?.['required']">O e-mail é obrigatório</span>
+          <span *ngIf="registerForm.get('email')?.errors?.['email']">Digite um e-mail válido</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Senha *</label>
+        <input 
+          type="password" 
+          id="password" 
+          formControlName="password"
+          placeholder="Mínimo 6 caracteres"
+          class="form-control"
+          [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
+        />
+        <div class="invalid-feedback" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+          <span *ngIf="registerForm.get('password')?.errors?.['required']">A senha é obrigatória</span>
+          <span *ngIf="registerForm.get('password')?.errors?.['minlength']">A senha deve ter no mínimo 6 caracteres</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirmar Senha *</label>
+        <input 
+          type="password" 
+          id="confirmPassword" 
+          formControlName="confirmPassword"
+          placeholder="Digite a senha novamente"
+          class="form-control"
+          [class.is-invalid]="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched"
+        />
+        <div class="invalid-feedback" *ngIf="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched">
+          <span *ngIf="registerForm.get('confirmPassword')?.errors?.['required']">Confirme sua senha</span>
+          <span *ngIf="registerForm.get('confirmPassword')?.errors?.['passwordMismatch']">As senhas não coincidem</span>
+        </div>
+      </div>
+
+      <div class="alert alert-danger" *ngIf="errorMessage">
+        <strong>Erro!</strong> {{ errorMessage }}
+      </div>
+
+      <div class="alert alert-success" *ngIf="successMessage">
+        <strong>Sucesso!</strong> {{ successMessage }}
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="loading || registerForm.invalid">
+        <span *ngIf="!loading">Cadastrar</span>
+        <span *ngIf="loading">
+          <span class="spinner"></span>
+          Cadastrando...
+        </span>
+      </button>
+
+      <div class="login-link">
+        Já possui uma conta? <a routerLink="/auth/login">Faça login aqui</a>
+      </div>
+    </form>
+  </div>
+</div>

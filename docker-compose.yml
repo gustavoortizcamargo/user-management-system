@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: user-management-db
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=SqlDb#2025!SecurePass
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - user-management-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: user-management-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=UserManagementDb;User Id=sa;Password=SqlDb#2025!SecurePass;TrustServerCertificate=true
+      - Jwt__Key=UserMgmt$JWT#2025!SecureKey256BitsLongForHS256Algorithm
+    ports:
+      - "7000:80"
+      - "7001:443"
+    depends_on:
+      - sqlserver
+    networks:
+      - user-management-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: user-management-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+    networks:
+      - user-management-network
+
+volumes:
+  sqlserver_data:
+
+networks:
+  user-management-network:
+    driver: bridge
